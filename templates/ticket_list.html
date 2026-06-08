@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="tickets-header">
+    <div>
+        <h2 class="page-title">All Tickets</h2>
+        <p class="page-sub">Track and manage every support request</p>
+    </div>
+    <span class="ticket-count">{{ tickets|length }} tickets</span>
+</div>
+
+<div class="inbox-card">
+    <table class="inbox-table">
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for ticket in tickets %}
+            <tr>
+                <td><span class="ticket-num">{{ ticket.ticket_number }}</span></td>
+                <td class="subject-cell">{{ ticket.subject }}</td>
+                <td><span class="category-pill">{{ ticket.category }}</span></td>
+                <td>
+                    {% if ticket.status == "unassigned" %}
+                        <span class="badge badge-warning">Unassigned</span>
+                    {% elif ticket.status == "assigned" %}
+                        <span class="badge badge-success">Assigned</span>
+                    {% elif ticket.status == "closed" %}
+                        <span class="badge badge-closed">Closed</span>
+                    {% else %}
+                        <span class="badge badge-default">{{ ticket.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if ticket.assigned_to %}
+                        <div class="assignee">
+                            <div class="avatar">{{ ticket.assigned_to.auth_user.username|first|upper }}</div>
+                            <span>{{ ticket.assigned_to.auth_user.username }}</span>
+                        </div>
+                    {% else %}
+                        <span class="unassigned-text">— Not Assigned</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5" class="empty-state">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    <p>No tickets found.</p>
+                    <small>Tickets will appear here once emails are fetched.</small>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    /* ── Header ── */
+    .tickets-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 28px;
+    }
+
+    .page-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.55rem;
+        font-weight: 400;
+        color: #1e2130;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+    }
+
+    .page-sub {
+        font-size: 0.82rem;
+        color: #9aa0b0;
+        margin: 0;
+    }
+
+    .ticket-count {
+        background: #EEEDFE;
+        color: #534AB7;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 99px;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        margin-top: 6px;
+    }
+
+    /* ── Table card ── */
+    .inbox-card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid #eaecf0;
+        overflow: hidden;
+    }
+
+    .inbox-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.855rem;
+    }
+
+    .inbox-table thead tr {
+        background: #f8f9fb;
+        border-bottom: 1px solid #eaecf0;
+    }
+
+    .inbox-table th {
+        padding: 12px 16px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #9aa0b0;
+        text-align: left;
+    }
+
+    .inbox-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f2f5;
+        color: #374151;
+        vertical-align: middle;
+    }
+
+    .inbox-table tbody tr:last-child td { border-bottom: none; }
+    .inbox-table tbody tr { transition: background 0.13s; }
+    .inbox-table tbody tr:hover { background: #fafbfc; }
+
+    /* ── Ticket number — sidebar purple ── */
+    .ticket-num {
+        font-weight: 700;
+        color: #534AB7;
+        font-size: 0.78rem;
+        background: #EEEDFE;
+        padding: 3px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+    }
+
+    .subject-cell {
+        font-weight: 500;
+        color: #1e2130;
+        max-width: 260px;
+    }
+
+    /* ── Category pill ── */
+    .category-pill {
+        background: #f4f5f7;
+        color: #6b7280;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+        text-transform: capitalize;
+        border: 1px solid #eaecf0;
+    }
+
+    /* ── Status badges ── */
+    .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+
+    .badge-warning { background: #fff7ed; color: #c2410c; }
+    .badge-success { background: #f0fdf4; color: #15803d; }
+    .badge-closed  { background: #EEEDFE; color: #534AB7; }
+    .badge-default { background: #f1f2f5; color: #6b7280; }
+
+    /* ── Assignee ── */
+    .assignee {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .avatar {
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3C3489, #7F77DD);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .unassigned-text {
+        color: #c0c4ce;
+        font-size: 0.82rem;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+        text-align: center;
+        padding: 52px 16px !important;
+        color: #9aa0b0;
+    }
+
+    .empty-state svg  { margin: 0 auto 14px; display: block; opacity: 0.35; }
+    .empty-state p    { margin: 0 0 4px; font-weight: 500; color: #6b7280; }
+    .empty-state small { font-size: 0.79rem; }
+</style>
+
+{% endblock %}

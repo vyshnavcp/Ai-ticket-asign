@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="form-wrap">
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <div class="form-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                    <circle cx="8.5" cy="7" r="4"/>
+                    <line x1="20" y1="8" x2="20" y2="14"/>
+                    <line x1="23" y1="11" x2="17" y2="11"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="form-title">Add Staff</h2>
+                <p class="form-subtitle">Create a new staff account</p>
+            </div>
+        </div>
+
+        <form method="post" class="form-body">
+            {% csrf_token %}
+
+            <div class="field-group">
+                <label class="field-label" for="username">Username</label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </span>
+                    <input type="text" id="username" name="username" class="field-input" placeholder="e.g. john_doe" required>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="email">Email</label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </span>
+                    <input type="email" id="email" name="email" class="field-input" placeholder="e.g. john@company.com" required>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="password">Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+                        </svg>
+                    </span>
+                    <input type="password" id="password" name="password" class="field-input" placeholder="Enter a strong password" required>
+                    <button type="button" class="toggle-pwd" onclick="togglePassword()">
+                        <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Create Staff
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+    .form-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 12px 0 40px;
+    }
+
+    .form-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #eaecf0;
+        width: 100%;
+        max-width: 460px;
+        overflow: hidden;
+    }
+
+    .form-card-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 24px 28px;
+        border-bottom: 1px solid #f1f2f5;
+        background: #f8f9fb;
+    }
+
+    /* ── Form icon — sidebar purple ── */
+    .form-icon {
+        width: 44px;
+        height: 44px;
+        background: #EEEDFE;
+        color: #534AB7;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .form-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.2rem;
+        font-weight: 400;
+        color: #1e2130;
+        margin: 0 0 2px;
+    }
+
+    .form-subtitle {
+        font-size: 0.8rem;
+        color: #9aa0b0;
+        margin: 0;
+    }
+
+    .form-body {
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .field-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #374151;
+        letter-spacing: 0.01em;
+    }
+
+    .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 12px;
+        color: #c0c4ce;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 10px 12px 10px 38px;
+        border: 1px solid #eaecf0;
+        border-radius: 9px;
+        font-size: 0.875rem;
+        font-family: 'DM Sans', sans-serif;
+        color: #1e2130;
+        background: #fff;
+        transition: border-color 0.18s, box-shadow 0.18s;
+        outline: none;
+    }
+
+    .field-input::placeholder { color: #c0c4ce; }
+
+    /* ── Focus ring — sidebar purple ── */
+    .field-input:focus {
+        border-color: #7F77DD;
+        box-shadow: 0 0 0 3px rgba(127, 119, 221, 0.13);
+    }
+
+    .toggle-pwd {
+        position: absolute;
+        right: 10px;
+        background: none;
+        border: none;
+        color: #c0c4ce;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 4px;
+        border-radius: 5px;
+        transition: color 0.15s;
+    }
+
+    /* ── Toggle eye hover — sidebar purple ── */
+    .toggle-pwd:hover { color: #7F77DD; }
+
+    /* ── Submit button — sidebar purple ── */
+    .submit-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 11px;
+        background: #7F77DD;
+        color: #fff;
+        border: none;
+        border-radius: 9px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        margin-top: 4px;
+        transition: background 0.18s, transform 0.15s;
+    }
+
+    .submit-btn:hover  { background: #6e66cc; transform: translateY(-1px); }
+    .submit-btn:active { transform: scale(0.98); }
+</style>
+
+<script>
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('eye-icon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+        } else {
+            input.type = 'password';
+            icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        }
+    }
+</script>
+
+{% endblock %}

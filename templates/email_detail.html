@@ -1,0 +1,641 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-decoration: none;
+    padding: 7px 13px;
+    border: 1px solid #eaecf0;
+    border-radius: 8px;
+    background: #fff;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { background: #f8f9fb; color: #374151; text-decoration: none; }
+
+  .header-right { display: flex; flex-direction: column; gap: 2px; }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: #1e2130;
+    letter-spacing: -0.01em;
+    margin: 0;
+    line-height: 1;
+  }
+
+  .page-crumb { font-size: 0.76rem; color: #9aa0b0; }
+
+  .ticket-layout {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #eaecf0;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    border-bottom: 1px solid #f1f2f5;
+    background: #fafbfc;
+  }
+
+  .panel-head-icon {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-purple { background: #EEEDFE; color: #7F77DD; }
+  .icon-green  { background: #f0fdf4; color: #16a34a; }
+
+  .panel-head-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9aa0b0;
+    flex: 1;
+  }
+
+  .panel-body { padding: 20px 22px; }
+
+  .subject-block { margin-bottom: 14px; }
+
+  .ticket-num-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #534AB7;
+    background: #EEEDFE;
+    padding: 2px 9px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+  }
+
+  .ticket-subject {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.45;
+  }
+
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f2f5;
+  }
+
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.77rem;
+    color: #6b7280;
+    background: #f8f9fb;
+    border: 1px solid #eaecf0;
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  /* ── iframe email viewer ── */
+  .email-iframe {
+    width: 100%;
+    min-height: 180px;
+    border: none;
+    border-radius: 8px;
+    background: #f8f9fb;
+    display: block;
+    transition: height 0.2s ease;
+  }
+
+  .summary-text {
+    font-size: 0.875rem;
+    color: #374151;
+    line-height: 1.75;
+    padding: 14px 16px;
+    background: #f8f9fb;
+    border-radius: 9px;
+    border-left: 3px solid #7F77DD;
+  }
+
+  .ai-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .ai-chip-box {
+    background: #f8f9fb;
+    border: 1px solid #f1f2f5;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .ai-chip-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #b0b7c3;
+    margin-bottom: 7px;
+  }
+
+  .ai-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .chip-cat      { background: #EEEDFE; color: #534AB7; }
+  .chip-positive { background: #f0fdf4; color: #15803d; }
+  .chip-negative { background: #fef2f2; color: #b91c1c; }
+  .chip-neutral  { background: #f1f2f5; color: #6b7280; }
+
+  .reply-textarea {
+    width: 100%;
+    border: 1px solid #eaecf0;
+    border-radius: 9px;
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: #374151;
+    font-family: 'DM Sans', sans-serif;
+    resize: vertical;
+    background: #f8f9fb;
+    box-sizing: border-box;
+    line-height: 1.65;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+
+  .reply-textarea:focus {
+    outline: none;
+    border-color: #7F77DD;
+    box-shadow: 0 0 0 3px rgba(127,119,221,0.12);
+    background: #fff;
+  }
+
+  .reply-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+
+  .btn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #7F77DD;
+    background: #EEEDFE;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-copy:hover { background: #deddfc; }
+
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #9ca3af;
+    font-size: 0.84rem;
+    padding: 6px 0;
+  }
+
+  .spinner {
+    width: 15px; height: 15px;
+    border: 2px solid #eaecf0;
+    border-top-color: #7F77DD;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .sidebar-panel {
+    background: #fff;
+    border: 1px solid #eaecf0;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .sidebar-panel-head {
+    padding: 12px 18px;
+    border-bottom: 1px solid #f1f2f5;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9aa0b0;
+    background: #fafbfc;
+  }
+
+  .sidebar-panel-body { padding: 16px 18px; }
+
+  .info-row { display: flex; flex-direction: column; gap: 14px; }
+  .info-item { display: flex; flex-direction: column; gap: 3px; }
+
+  .info-item-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #b0b7c3;
+  }
+
+  .info-item-value {
+    font-size: 0.855rem;
+    color: #374151;
+    font-weight: 500;
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .status-unassigned { background: #fff7ed; color: #c2410c; }
+  .status-assigned   { background: #EEEDFE; color: #534AB7; }
+  .status-closed     { background: #f0fdf4; color: #15803d; }
+
+  .assignee-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .assignee-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3C3489, #7F77DD);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .assign-select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #eaecf0;
+    border-radius: 9px;
+    font-size: 0.845rem;
+    color: #374151;
+    background: #f8f9fb;
+    margin-bottom: 10px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+  }
+
+  .assign-select:focus {
+    outline: none;
+    border-color: #7F77DD;
+    box-shadow: 0 0 0 3px rgba(127,119,221,0.12);
+  }
+
+  .btn-assign {
+    width: 100%;
+    background: #7F77DD;
+    color: #fff;
+    border: none;
+    padding: 10px 0;
+    border-radius: 9px;
+    font-size: 0.865rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, transform 0.13s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .btn-assign:hover  { background: #6e66cc; transform: translateY(-1px); }
+  .btn-assign:active { transform: scale(0.98); }
+
+  .btn-close-ticket {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    background: #fff;
+    color: #ef4444;
+    border: 1px solid #fca5a5;
+    padding: 9px 0;
+    border-radius: 9px;
+    font-size: 0.865rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    margin-top: 8px;
+    box-sizing: border-box;
+  }
+
+  .btn-close-ticket:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #ef4444;
+    text-decoration: none;
+  }
+
+  @media (max-width: 900px) {
+    .ticket-layout { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="page-header">
+  <a href="{% url 'ticket_list' %}" class="back-btn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Back
+  </a>
+  <div class="header-right">
+    <span class="page-title">Ticket Detail</span>
+    <span class="page-crumb">{{ ticket.ticket_number }}</span>
+  </div>
+</div>
+
+<div class="ticket-layout">
+
+  <div>
+
+    <!-- Email Header Panel -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-purple">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <span class="panel-head-title">Email</span>
+      </div>
+      <div class="panel-body">
+        <div class="subject-block">
+          <div class="ticket-num-tag">{{ ticket.ticket_number }}</div>
+          <div class="ticket-subject">{{ ticket.subject }}</div>
+        </div>
+        <div class="meta-tags">
+          <span class="meta-tag">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {{ ticket.sender }}
+          </span>
+          <span class="meta-tag">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ ticket.date }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Content Panel (iframe) -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-purple">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <span class="panel-head-title">Email Content</span>
+      </div>
+      <div class="panel-body" style="padding: 14px 18px;">
+        <iframe
+          id="emailFrame"
+          class="email-iframe"
+          sandbox="allow-same-origin"
+          scrolling="no"
+          title="Email content"
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- AI Analysis Panel -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-purple">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        </div>
+        <span class="panel-head-title">AI Analysis</span>
+      </div>
+      <div class="panel-body">
+        {% if ticket.summary %}
+          <div class="summary-text">{{ ticket.summary }}</div>
+          <div class="ai-chips">
+            <div class="ai-chip-box">
+              <div class="ai-chip-label">Category</div>
+              <span class="ai-chip chip-cat">{{ ticket.category }}</span>
+            </div>
+            <div class="ai-chip-box">
+              <div class="ai-chip-label">Sentiment</div>
+              {% if ticket.sentiment == "Positive" %}
+                <span class="ai-chip chip-positive">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  {{ ticket.sentiment }}
+                </span>
+              {% elif ticket.sentiment == "Negative" %}
+                <span class="ai-chip chip-negative">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  {{ ticket.sentiment }}
+                </span>
+              {% else %}
+                <span class="ai-chip chip-neutral">{{ ticket.sentiment }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <div class="ai-loading">
+            <div class="spinner"></div>
+            AI analysis pending — reload to retry.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Suggested Reply Panel -->
+    {% if ticket.suggested_reply %}
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-green">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <span class="panel-head-title">Suggested Reply</span>
+      </div>
+      <div class="panel-body">
+        <textarea class="reply-textarea" id="replyText" rows="7">{{ ticket.suggested_reply }}</textarea>
+        <div class="reply-actions">
+          <button class="btn-copy" onclick="copyReply()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Reply
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+
+    <div class="sidebar-panel">
+      <div class="sidebar-panel-head">Ticket Info</div>
+      <div class="sidebar-panel-body">
+        <div class="info-row">
+          <div class="info-item">
+            <span class="info-item-label">Status</span>
+            <span><span class="status-pill status-{{ ticket.status }}">{{ ticket.status }}</span></span>
+          </div>
+          <div class="info-item">
+            <span class="info-item-label">Ticket No.</span>
+            <span class="info-item-value">{{ ticket.ticket_number }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-item-label">Created</span>
+            <span class="info-item-value">{{ ticket.created_at|date:"M d, Y" }}</span>
+          </div>
+          {% if ticket.assigned_to %}
+          <div class="info-item">
+            <span class="info-item-label">Assigned To</span>
+            <div class="assignee-display">
+              <div class="assignee-avatar">{{ ticket.assigned_to.auth_user.username|first|upper }}</div>
+              <span class="info-item-value">{{ ticket.assigned_to.auth_user.username }}</span>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if ticket.status != "closed" %}
+    <div class="sidebar-panel">
+      <div class="sidebar-panel-head">Assign Staff</div>
+      <div class="sidebar-panel-body">
+        <form method="post" action="{% url 'assign_ticket' ticket.id %}">
+          {% csrf_token %}
+          <select name="staff_id" class="assign-select">
+            <option value="">— Select member —</option>
+            {% for s in staff %}
+              <option value="{{ s.id }}" {% if ticket.assigned_to == s %}selected{% endif %}>
+                {{ s.auth_user.username }}
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-assign">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+            Assign
+          </button>
+        </form>
+        <a href="{% url 'close_ticket' ticket.id %}" class="btn-close-ticket">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Close Ticket
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  // ── iframe email renderer ──────────────────────────────────────────────────
+  (function () {
+    // Pull the raw email body from Django; |escapejs escapes it for JS safely.
+    var rawBody = "{{ ticket.body|escapejs }}";
+
+    var frame = document.getElementById('emailFrame');
+
+    // Detect whether the body looks like HTML or plain text
+    var isHtml = /<[a-z][\s\S]*>/i.test(rawBody);
+
+    var bodyStyle = isHtml
+      ? 'margin:0;padding:14px 18px;font-family:"DM Sans",sans-serif;font-size:0.86rem;color:#4b5563;line-height:1.85;background:#f8f9fb;word-break:break-word;overflow-wrap:break-word;'
+      : 'margin:0;padding:14px 18px;font-family:"DM Sans",sans-serif;font-size:0.86rem;color:#4b5563;line-height:1.85;background:#f8f9fb;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;';
+
+    var doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'
+      + 'body{' + bodyStyle + '}'
+      + 'a{color:#7F77DD;}img{max-width:100%;height:auto;}'
+      + 'blockquote{border-left:3px solid #eaecf0;margin:8px 0;padding:4px 12px;color:#9aa0b0;}'
+      + '</style></head><body>'
+      + (isHtml ? rawBody : rawBody)
+      + '</body></html>';
+
+    frame.srcdoc = doc;
+
+    // Auto-resize to content height so no inner scrollbar appears
+    frame.addEventListener('load', function () {
+      try {
+        var innerHeight = frame.contentDocument.documentElement.scrollHeight;
+        frame.style.height = Math.max(innerHeight, 120) + 'px';
+      } catch (e) {
+        // cross-origin guard — fallback height
+        frame.style.height = '300px';
+      }
+    });
+  })();
+
+  // ── copy reply ─────────────────────────────────────────────────────────────
+  function copyReply() {
+    var ta = document.getElementById('replyText');
+    navigator.clipboard.writeText(ta.value).then(function () {
+      var btn = document.querySelector('.btn-copy');
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+      setTimeout(function () {
+        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Reply';
+      }, 2000);
+    });
+  }
+</script>
+
+{% endblock %}

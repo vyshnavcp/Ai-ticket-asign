@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+ 
+{% block content %}
+ 
+<div class="inbox-header">
+    <div>
+        <h2 class="page-title">Email Inbox</h2>
+        <p class="page-sub">Manage and track all incoming support emails</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="fetch" value="1" class="fetch-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/>
+            </svg>
+            Fetch Emails
+        </button>
+    </form>
+</div>
+ 
+{% if error %}
+<div class="alert-error">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    {{ error }}
+</div>
+{% endif %}
+ 
+<div class="inbox-card">
+    <table class="inbox-table">
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Subject</th>
+                <th>Sender</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for ticket in page_obj %}
+            <tr>
+                <td><span class="ticket-num">{{ ticket.ticket_number }}</span></td>
+                <td>
+                    <a href="{% url 'email_detail' ticket.mail_id %}" class="subject-link">
+                        {{ ticket.subject }}
+                    </a>
+                </td>
+                <td class="sender-cell">{{ ticket.sender }}</td>
+                <td class="date-cell">{{ ticket.date }}</td>
+                <td>
+                    {% if ticket.status == "unassigned" %}
+                        <span class="badge badge-warning">Unassigned</span>
+                    {% elif ticket.status == "assigned" %}
+                        <span class="badge badge-success">Assigned</span>
+                    {% elif ticket.status == "closed" %}
+                        <span class="badge badge-closed">Closed</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5" class="empty-state">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                    <p>No emails found.</p>
+                    <small>Click "Fetch Emails" to load Gmail messages.</small>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+ 
+{% if page_obj.has_other_pages %}
+<div class="pagination-wrap">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="page-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+    {% endif %}
+ 
+    {% for num in page_obj.paginator.page_range %}
+        <a href="?page={{ num }}" class="page-btn {% if page_obj.number == num %}page-active{% endif %}">{{ num }}</a>
+    {% endfor %}
+ 
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="page-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+    {% endif %}
+</div>
+{% endif %}
+ 
+<style>
+    /* ── Page header ── */
+    .inbox-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 28px;
+    }
+ 
+    .page-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.55rem;
+        font-weight: 400;
+        color: #1e2130;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+    }
+ 
+    .page-sub {
+        font-size: 0.82rem;
+        color: #9aa0b0;
+        margin: 0;
+    }
+ 
+    /* ── Fetch button — mirrors sidebar accent ── */
+    .fetch-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #7F77DD;
+        color: #fff;
+        border: none;
+        border-radius: 9px;
+        padding: 9px 18px;
+        font-size: 0.855rem;
+        font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        transition: background 0.18s, transform 0.15s;
+        white-space: nowrap;
+    }
+ 
+    .fetch-btn:hover  { background: #6e66cc; transform: translateY(-1px); }
+    .fetch-btn:active { transform: scale(0.98); }
+ 
+    /* ── Error alert ── */
+    .alert-error {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff5f5;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.855rem;
+        margin-bottom: 20px;
+    }
+ 
+    /* ── Table card ── */
+    .inbox-card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid #eaecf0;
+        overflow: hidden;
+    }
+ 
+    .inbox-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.855rem;
+    }
+ 
+    .inbox-table thead tr {
+        background: #f8f9fb;
+        border-bottom: 1px solid #eaecf0;
+    }
+ 
+    .inbox-table th {
+        padding: 12px 16px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #9aa0b0;
+        text-align: left;
+    }
+ 
+    .inbox-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f2f5;
+        color: #374151;
+        vertical-align: middle;
+    }
+ 
+    .inbox-table tbody tr:last-child td { border-bottom: none; }
+ 
+    .inbox-table tbody tr {
+        transition: background 0.13s;
+    }
+ 
+    .inbox-table tbody tr:hover { background: #fafbfc; }
+ 
+    /* ── Ticket number pill — uses sidebar purple ── */
+    .ticket-num {
+        font-weight: 700;
+        color: #534AB7;
+        font-size: 0.78rem;
+        background: #EEEDFE;
+        padding: 3px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+    }
+ 
+    /* ── Subject link ── */
+    .subject-link {
+        color: #1e2130;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.15s;
+    }
+ 
+    .subject-link:hover { color: #7F77DD; }
+ 
+    .sender-cell { color: #6b7280; }
+ 
+    .date-cell {
+        color: #9aa0b0;
+        white-space: nowrap;
+        font-size: 0.79rem;
+    }
+ 
+    /* ── Status badges ── */
+    .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+ 
+    .badge-warning { background: #fff7ed; color: #c2410c; }
+    .badge-success { background: #f0fdf4; color: #15803d; }
+    .badge-closed  { background: #EEEDFE; color: #534AB7; }
+ 
+    /* ── Empty state ── */
+    .empty-state {
+        text-align: center;
+        padding: 52px 16px !important;
+        color: #9aa0b0;
+    }
+ 
+    .empty-state svg   { margin-bottom: 14px; opacity: 0.35; display: block; margin-left: auto; margin-right: auto; }
+    .empty-state p     { margin: 0 0 4px; font-weight: 500; color: #6b7280; }
+    .empty-state small { font-size: 0.79rem; }
+ 
+    /* ── Pagination ── */
+    .pagination-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        margin-top: 24px;
+    }
+ 
+    .page-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #eaecf0;
+        background: #fff;
+        color: #374151;
+        font-size: 0.84rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.13s, border-color 0.13s;
+    }
+ 
+    .page-btn:hover { background: #f4f5f7; border-color: #d1d5db; }
+ 
+    .page-active {
+        background: #7F77DD !important;
+        border-color: #7F77DD !important;
+        color: #fff !important;
+    }
+</style>
+ 
+{% endblock %}

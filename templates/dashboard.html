@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% block css %}
+
+<style>
+    .page-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.6rem;
+        color: #1e2130;
+        margin-bottom: 28px;
+        font-weight: 400;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 18px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px 20px 16px;
+        border: 1px solid #eaecf0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: box-shadow 0.2s, transform 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+        transform: translateY(-2px);
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stat-icon.total    { background: #eff6ff; color: #3b82f6; }
+    .stat-icon.unassigned { background: #fff7ed; color: #f97316; }
+    .stat-icon.assigned { background: #f0fdf4; color: #22c55e; }
+    .stat-icon.closed   { background: #f5f3ff; color: #8b5cf6; }
+
+    .stat-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .stat-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #9aa0b0;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e2130;
+        line-height: 1;
+    }
+
+    .stat-bar {
+        height: 4px;
+        background: #f1f2f5;
+        border-radius: 99px;
+        overflow: hidden;
+    }
+
+    .stat-bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width 0.8s ease;
+    }
+
+    .total-fill      { background: #3b82f6; }
+    .unassigned-fill { background: #f97316; }
+    .assigned-fill   { background: #22c55e; }
+    .closed-fill     { background: #8b5cf6; }
+</style>
+{% endblock %}
+<h2 class="page-title">Dashboard</h2>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon total">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Total Tickets</span>
+            <span class="stat-value">{{ total }}</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill total-fill" style="width: 100%"></div></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon unassigned">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Unassigned</span>
+            <span class="stat-value">{{ unassigned }}</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill unassigned-fill" style="width: 75%"></div></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon assigned">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Assigned</span>
+            <span class="stat-value">{{ assigned }}</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill assigned-fill" style="width: 60%"></div></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon closed">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Closed</span>
+            <span class="stat-value">{{ closed }}</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill closed-fill" style="width: 40%"></div></div>
+    </div>
+
+</div>
+
+{% endblock %}

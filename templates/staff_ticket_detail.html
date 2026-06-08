@@ -1,0 +1,429 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-decoration: none;
+    padding: 7px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    transition: all 0.15s;
+  }
+
+  .back-btn:hover { background: #f9fafb; color: #374151; text-decoration: none; }
+
+  .page-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .ticket-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f3f4f6;
+    background: #fafafa;
+  }
+
+  .panel-head-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-blue   { background: #eff6ff; color: #3b82f6; }
+  .icon-purple { background: #f5f3ff; color: #7c3aed; }
+  .icon-green  { background: #f0fdf4; color: #16a34a; }
+
+  .panel-head-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+
+  .panel-body { padding: 20px; }
+
+  .ticket-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 4px;
+  }
+
+  .ticket-subject {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.4;
+  }
+
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: #6b7280;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  .email-body {
+    font-size: 0.875rem;
+    color: #374151;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-height: 360px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .summary-text {
+    font-size: 0.9rem;
+    color: #374151;
+    line-height: 1.7;
+    border-left: 3px solid #3b82f6;
+    padding-left: 14px;
+  }
+
+  .ai-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .ai-box {
+    background: #f9fafb;
+    border: 1px solid #f3f4f6;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .ai-box-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #9ca3af;
+    margin-bottom: 6px;
+  }
+
+  .ai-chip {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .chip-cat      { background: #eff6ff; color: #1d4ed8; }
+  .chip-positive { background: #f0fdf4; color: #15803d; }
+  .chip-negative { background: #fef2f2; color: #b91c1c; }
+  .chip-neutral  { background: #f3f4f6; color: #4b5563; }
+
+  .reply-textarea {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 0.875rem;
+    color: #374151;
+    font-family: inherit;
+    resize: vertical;
+    background: #f9fafb;
+    box-sizing: border-box;
+    line-height: 1.6;
+  }
+
+  .reply-textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background: #fff;
+  }
+
+  /* Right sidebar */
+  .sidebar-panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .sidebar-panel-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #6b7280;
+    background: #fafafa;
+  }
+
+  .sidebar-panel-body { padding: 16px 18px; }
+
+  .info-row { display: flex; flex-direction: column; gap: 12px; }
+
+  .info-item { display: flex; flex-direction: column; gap: 2px; }
+
+  .info-item-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9ca3af;
+  }
+
+  .info-item-value {
+    font-size: 0.85rem;
+    color: #374151;
+    font-weight: 500;
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .status-unassigned { background: #fef3c7; color: #b45309; }
+  .status-assigned   { background: #dbeafe; color: #1d4ed8; }
+  .status-closed     { background: #dcfce7; color: #15803d; }
+
+  .btn-close-ticket {
+    display: block;
+    width: 100%;
+    background: #fff;
+    color: #ef4444;
+    border: 1.5px solid #fca5a5;
+    padding: 9px 0;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+
+  .btn-close-ticket:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #ef4444;
+    text-decoration: none;
+  }
+
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #9ca3af;
+    font-size: 0.85rem;
+    padding: 8px 0;
+  }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .ticket-layout { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="page-header">
+  <a href="{% url 'staff_tickets' %}" class="back-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Back
+  </a>
+  <span class="page-title">Ticket Detail</span>
+</div>
+
+<div class="ticket-layout">
+
+  <!-- LEFT -->
+  <div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-blue">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <span class="panel-head-title">Email</span>
+      </div>
+      <div class="panel-body">
+        <div class="ticket-num">{{ ticket.ticket_number }}</div>
+        <div class="ticket-subject">{{ ticket.subject }}</div>
+        <div class="meta-tags">
+          <span class="meta-tag">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {{ ticket.sender }}
+          </span>
+          <span class="meta-tag">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ ticket.date }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-purple">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <span class="panel-head-title">Email Content</span>
+      </div>
+      <div class="panel-body">
+        <div class="email-body">{{ ticket.body }}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-blue">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <span class="panel-head-title">AI Analysis</span>
+      </div>
+      <div class="panel-body">
+        {% if ticket.summary %}
+          <div class="summary-text">{{ ticket.summary }}</div>
+          <div class="ai-row">
+            <div class="ai-box">
+              <div class="ai-box-label">Category</div>
+              <span class="ai-chip chip-cat">{{ ticket.category }}</span>
+            </div>
+            <div class="ai-box">
+              <div class="ai-box-label">Sentiment</div>
+              {% if ticket.sentiment == "Positive" %}
+                <span class="ai-chip chip-positive">{{ ticket.sentiment }}</span>
+              {% elif ticket.sentiment == "Negative" %}
+                <span class="ai-chip chip-negative">{{ ticket.sentiment }}</span>
+              {% else %}
+                <span class="ai-chip chip-neutral">{{ ticket.sentiment }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <div class="ai-loading">
+            <div class="spinner"></div>
+            AI analysis pending.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if ticket.suggested_reply %}
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-icon icon-green">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <span class="panel-head-title">Suggested Reply</span>
+      </div>
+      <div class="panel-body">
+        <textarea class="reply-textarea" rows="7" readonly>{{ ticket.suggested_reply }}</textarea>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+    <div class="sidebar-panel">
+      <div class="sidebar-panel-head">Ticket Info</div>
+      <div class="sidebar-panel-body">
+        <div class="info-row">
+          <div class="info-item">
+            <span class="info-item-label">Status</span>
+            <span><span class="status-pill status-{{ ticket.status }}">{{ ticket.status }}</span></span>
+          </div>
+          <div class="info-item">
+            <span class="info-item-label">Ticket No.</span>
+            <span class="info-item-value">{{ ticket.ticket_number }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-item-label">Created</span>
+            <span class="info-item-value">{{ ticket.created_at|date:"M d, Y" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if ticket.status != "closed" %}
+    <div class="sidebar-panel">
+      <div class="sidebar-panel-head">Actions</div>
+      <div class="sidebar-panel-body">
+        <a href="{% url 'staff_close_ticket' ticket.id %}" class="btn-close-ticket">Close Ticket</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

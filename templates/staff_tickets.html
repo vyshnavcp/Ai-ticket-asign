@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: #1e2130;
+    margin: 0;
+  }
+
+  .tickets-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .ticket-count {
+    background: #f1f2f5;
+    color: #6b7280;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+
+  .inbox-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #eaecf0;
+    overflow: hidden;
+  }
+
+  .inbox-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .inbox-table thead tr {
+    background: #f8f9fb;
+    border-bottom: 1px solid #eaecf0;
+  }
+
+  .inbox-table th {
+    padding: 13px 16px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9aa0b0;
+    text-align: left;
+  }
+
+  .inbox-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f2f5;
+    color: #374151;
+    vertical-align: middle;
+  }
+
+  .inbox-table tbody tr:last-child td { border-bottom: none; }
+
+  .inbox-table tbody tr {
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .inbox-table tbody tr:hover { background: #f0f5ff; }
+
+  .ticket-num {
+    font-weight: 700;
+    color: #4f8ef7;
+    font-size: 0.8rem;
+    background: #eff6ff;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .subject-cell {
+    font-weight: 500;
+    color: #1e2130;
+    max-width: 300px;
+  }
+
+  .sender-cell {
+    color: #6b7280;
+    font-size: 0.85rem;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-warning { background: #fff7ed; color: #c2410c; }
+  .badge-success { background: #f0fdf4; color: #15803d; }
+  .badge-closed  { background: #f5f3ff; color: #7c3aed; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 16px !important;
+    color: #9aa0b0;
+  }
+
+  .empty-state svg { margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { margin: 0 0 4px; font-weight: 500; color: #6b7280; }
+  .empty-state small { font-size: 0.8rem; }
+</style>
+
+<div class="tickets-header">
+  <h2 class="page-title">My Tickets</h2>
+  <span class="ticket-count">{{ tickets|length }} tickets</span>
+</div>
+
+<div class="inbox-card">
+  <table class="inbox-table">
+    <thead>
+      <tr>
+        <th>Ticket</th>
+        <th>Subject</th>
+        <th>Sender</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr onclick="window.location='{% url 'staff_ticket_detail' ticket.id %}'">
+        <td><span class="ticket-num">{{ ticket.ticket_number }}</span></td>
+        <td class="subject-cell">{{ ticket.subject }}</td>
+        <td class="sender-cell">{{ ticket.sender }}</td>
+        <td>
+          {% if ticket.status == 'assigned' %}
+            <span class="badge badge-success">Assigned</span>
+          {% elif ticket.status == 'closed' %}
+            <span class="badge badge-closed">Closed</span>
+          {% else %}
+            <span class="badge badge-warning">Unassigned</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>No assigned tickets.</p>
+          <small>Tickets assigned to you will appear here.</small>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
